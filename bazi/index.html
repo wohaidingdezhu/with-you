@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>四时命笺 · 天罡称骨与八字</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/lunar.js"></script>
+<script defer src="chart.js"></script>
+<script defer src="birthday.js"></script>
+<script defer src="vendor/chenggu-tables.js"></script>
+<script defer src="chenggu.js"></script>
+<script defer src="cycles.js"></script>
+<script defer src="view.js"></script>
+</head>
+<body>
+<header><a href="../index.html">← 陪你一会儿</a><span>民俗历法</span></header>
+<main>
+<div class="intro"><div><p class="eyebrow">生辰手册</p><h1>四时命笺</h1><p>查生辰骨重，读四柱干支。</p></div>
+<div class="wheel" aria-hidden="true"><b>卯</b><i>午</i><em>酉</em><strong>子</strong><span>☯</span></div></div>
+<fieldset class="methods"><legend class="sr-only">选择推算方法</legend>
+<label><input type="radio" name="method" value="bone" checked><span>天罡称骨</span></label>
+<label><input type="radio" name="method" value="chart"><span>八字排盘</span></label></fieldset>
+<details class="method-guide">
+<summary>称骨、八字和起卦有什么区别？</summary>
+<dl>
+<dt>天罡称骨 · 查表</dt><dd>按农历出生年、月、日和时辰各查一次骨重，加总后读对应的称骨歌。可在结果中展开「查表口径与出处」核对传本。</dd>
+<dt>子平八字 · 排盘</dt><dd>把出生时间排成年、月、日、时四柱，以日干为参照读十神。查看大运时，再按所选规则从月柱顺排或逆排。</dd>
+<dt>《周易》筮占 · 起卦</dt><dd>就一件事起卦，再联系卦辞、爻辞来读。《系辞上传》记有分蓍、挂一、揲四等步骤；后世注家对操作细节也有不同解释。可对读<a href="https://zh.wikisource.org/wiki/周易集解_(李鼎祚)/卷十四">《周易集解》卷十四</a>与<a href="https://zh.wikisource.org/wiki/周易象辭_(四庫全書本)/卷18">《周易象辞》卷十八</a>。</dd>
+</dl>
+</details>
+<div class="layout">
+<aside><h2>出生时刻</h2>
+<form id="birth">
+<fieldset class="calendar-mode"><legend>生日历法</legend>
+<label><input type="radio" name="calendar" value="solar" checked>公历</label>
+<label><input type="radio" name="calendar" value="lunar">农历</label></fieldset>
+<div id="solar-fields"><label for="date">公历日期</label><input id="date" type="date" required min="1900-01-01" max="2100-12-31" value="2005-12-23"></div>
+<div id="lunar-fields" hidden>
+<label for="l-year">农历年份</label><select id="l-year"></select>
+<div class="lunar-pair"><div><label for="l-month">农历月份</label><select id="l-month"></select></div>
+<div><label for="l-day">农历日期</label><select id="l-day"></select></div></div>
+<p class="caption" id="converted" aria-live="polite"></p>
+</div>
+<label for="time">北京时间</label><input id="time" type="time" required step="1" value="08:37">
+<label class="unknown"><input type="checkbox" id="unknown"> <span id="time-choice-label">只记得时辰，或时间不详</span></label>
+<div id="branch-fields" hidden><label for="branch">出生时辰（北京时间）</label>
+<select id="branch"><option value="">时辰不详</option></select>
+<p class="caption" id="midnight-note" hidden>子时跨过零点。上方请填写实际出生当天的日期。</p></div>
+<button><span id="submit-label">计算骨重</span> <span aria-hidden="true">→</span></button></form>
+<p id="method-note" class="muted">按农历年月日与北京时间取重。</p>
+<small>出生信息仅在当前页面计算。</small>
+</aside>
+<section id="bone-result" aria-labelledby="bone-heading">
+<div class="title"><h2 id="bone-heading" tabindex="-1">示例称骨</h2><span class="seal" aria-hidden="true">称骨</span></div>
+<p id="bone-date" class="caption"></p>
+<div class="weight-panel"><span id="weight-label"></span><strong id="bone-weight"></strong></div>
+<dl id="bone-parts"></dl><p id="bone-note" class="caption"></p>
+<details id="verse-details"><summary>读对应的称骨歌</summary><blockquote id="verse"></blockquote><p class="caption">歌诀保留所据传本的用字，供民俗阅读。</p></details>
+<details><summary>查表口径与出处</summary><p>本页采用民间托名袁天罡流传的称骨法。年从正月初一换算，闰月按同名月份取重。北京时间 23:00 起属子时，日期在零点更换。</p>
+<p>采用单一歌诀表。本版农历二十取十钱、癸亥年取六钱；其他传本可能不同。可以对照固定版本的<a href="https://github.com/hankwu61/lunarcalendar/blob/d28f30994afff0a47f524c06569e676c21af12e4/tools/chenggu.py">权重与歌诀表</a>和<a href="vendor/chenggu-LICENSE.txt">授权说明</a>。</p></details>
+</section>
+<section hidden id="result" aria-labelledby="result-title">
+<div class="title"><h2 id="result-title" tabindex="-1">示例命盘</h2><span id="solar-date"></span></div>
+<p id="lunar-date"></p>
+<div id="boundary" hidden>
+<p id="boundary-note"></p>
+<fieldset><legend>对照交节前后</legend>
+<label><input type="radio" name="variant" value="0" checked> 交节前</label>
+<label><input type="radio" name="variant" value="1"> 交节后（含交节时刻）</label></fieldset>
+</div>
+<div class="pillars" id="pillars"></div>
+<h3>五行分布</h3><div class="counts" id="counts"></div>
+<p class="caption" id="count-note"></p>
+<div class="reading"><h3 id="reading-title"></h3><p id="reading"></p></div>
+<section class="cycles" aria-labelledby="cycles-title">
+<h3 id="cycles-title">大运与流年</h3>
+<p class="caption">按年干阴阳与传统男女排法定顺逆，从月柱每次移一位，每运十年。</p>
+<label for="cycle-rule">选择排运规则</label>
+<select id="cycle-rule"><option value="">请选择</option><option value="1">男命排法</option><option value="0">女命排法</option></select>
+<p id="cycle-explanation" aria-live="polite"></p>
+<div id="cycle-list" hidden><label for="decade">大运 · 选一运看流年</label><select id="decade"></select>
+<ul id="annual" aria-label="所选大运的流年"></ul><p class="caption">流年按各公历年立春后的干支标记。交运年在交运日前仍属上一步运。</p></div>
+<details><summary>起运如何折算？</summary>
+<p>阳年男命、阴年女命顺排，取出生到下一「节」的间隔；阴年男命、阳年女命逆排，取上一「节」到出生的间隔。本页取立春换年后的年干判阴阳。</p>
+<p>本页用历法库的分钟折算法：三日折一年，一日折四个月，十二分钟折一天。将折出的年月日时加到出生时刻，得到交运日期。</p>
+<a href="https://zh.wikisource.org/wiki/三命通會_(四庫全書本)/卷02">《三命通会》卷二 · 论大运</a></details>
+</section>
+<h3>出生时的月令</h3>
+<p id="season"></p><div class="terms"><div><small>本月起于</small><b id="term-start"></b><span id="start-time"></span></div>
+<div><small>下月起于</small><b id="term-end"></b><span id="end-time"></span></div></div>
+<details><summary>怎样读四柱、十神和纳音？</summary>
+<p>传统禄命法有重年命的取法。本页采用子平法，以出生日的天干为日主，以月令参看时节。</p>
+<p>每柱从上往下读，上字是天干，下字是地支。日柱的天干叫日主，是这张盘比较五行关系的起点。</p>
+<p id="role-example"></p><p id="sound-example"></p>
+</details>
+<details><summary>查看藏干及对应的十神</summary><p>传统排盘还会列出地支中所含的天干，称为藏干。排在首位的是本气。</p><dl id="hidden-stems"></dl></details>
+</section>
+</div><p role="status" id="status"></p>
+</main>
+<footer>民俗文化体验 · 历法取自 <a href="https://github.com/6tail/lunar-javascript/tree/5c92e62c904ba5cc0b62f032796aeef433702268">lunar-javascript 1.7.8</a> · <a href="vendor/LICENSE">MIT 许可</a></footer>
+</body></html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>陪你一会儿</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="scene.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<main>
+  <header><span class="brand"><i aria-hidden="true">☾</i> 陪你一会儿</span><time id="today"></time></header>
+  <section class="landscape" aria-labelledby="listen-title">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="hero-copy"><h1 id="listen-title">一起听场雨</h1>
+      <p>留一会儿，听听山间的小雨。</p>
+      <button id="rain" type="button" aria-pressed="false"><span id="symbol" aria-hidden="true">▶</span> <span id="rain-label">播放雨声</span></button>
+    </div>
+  </section>
+  <div class="music">
+    <label class="pick" for="song"><span aria-hidden="true">♫</span> 选自己的歌<input id="song" type="file" accept="audio/*"></label>
+    <a href="https://moodist.mvze.net/" target="_blank" rel="noopener">更多环境音 ↗</a>
+    <audio id="player" controls hidden></audio><output id="audio-message" aria-live="polite"></output>
+  </div>
+  <section class="letter" aria-labelledby="plan-title">
+    <div class="rule" aria-hidden="true"></div>
+    <h2 id="plan-title">留一个小期待</h2>
+    <div id="saved" hidden>
+      <small id="when"></small><p id="saved-text"></p>
+      <button id="edit" class="secondary">改一改</button> <button id="remove" class="plain">放下这件事</button>
+    </div>
+    <form id="form">
+      <label for="plan">明天，有什么是你有一点想做的？</label>
+      <textarea id="plan" rows="2" maxlength="200" required placeholder="比如，午饭去吃那碗惦记了很久的面。"></textarea>
+      <div class="actions"><button class="primary" type="submit">留给明天</button><button type="button" id="inspire" class="plain">看看灵感</button><button type="button" id="cancel" class="plain" hidden>取消</button></div>
+      <div class="suggestion" id="suggestion" hidden><p id="idea"></p><button type="button" id="choose" class="secondary">就选这件</button> <button type="button" id="another" class="plain">换一个</button></div>
+    </form>
+    <output id="message" aria-live="polite"></output>
+  </section>
+  <footer>你的小期待只保存在这个浏览器。 · <a href="bazi/index.html">四时命笺 · 称骨与八字</a></footer>
+</main>
+</body></html>
