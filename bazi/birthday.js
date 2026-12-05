@@ -1,5 +1,5 @@
 // Both pickers use the same civil date, so the chart has a single calculation path.
-(() => {
+const birthdayPicker = (() => {
   const form = document.getElementById('birth');
   const civil = document.getElementById('date');
   const year = document.getElementById('l-year');
@@ -53,19 +53,22 @@
   civil.addEventListener('input', () => {
     if (civil.validity.valid) lastValidDate = civil.value;
   });
+  function setCalendar(mode) {
+    const lunarMode = mode === 'lunar';
+    if (lunarMode) {
+      const lunar = toLunar(lastValidDate);
+      year.value = String(lunar.getYear());
+      fillMonths(lunar.getMonth());
+      fillDays(lunar.getDay());
+      updateCivilDate();
+    }
+    civil.disabled = lunarMode;
+    document.getElementById('solar-fields').hidden = lunarMode;
+    document.getElementById('lunar-fields').hidden = !lunarMode;
+  }
   form.addEventListener('change', event => {
     if (event.target.name === 'calendar') {
-      const lunarMode = event.target.value === 'lunar';
-      if (lunarMode) {
-        const lunar = toLunar(lastValidDate);
-        year.value = String(lunar.getYear());
-        fillMonths(lunar.getMonth());
-        fillDays(lunar.getDay());
-        updateCivilDate();
-      }
-      civil.disabled = lunarMode;
-      document.getElementById('solar-fields').hidden = lunarMode;
-      document.getElementById('lunar-fields').hidden = !lunarMode;
+      setCalendar(event.target.value);
       return;
     }
     if (![year, month, day].includes(event.target)) return;
@@ -74,4 +77,12 @@
     if (event.target !== day) fillDays(preferredDay);
     updateCivilDate();
   });
+  return {
+    restore(date, mode) {
+      lastValidDate = date;
+      civil.value = date;
+      form.elements.calendar.value = mode;
+      setCalendar(mode);
+    }
+  };
 })();

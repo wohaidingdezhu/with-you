@@ -78,3 +78,10 @@ aside,#result{border-radius:10px}#submit-label{float:none}
 .plain-reading .reading-footnote{margin-top:14px;font-size:.82rem;color:#596255}
 .chart-details[open]>summary{margin-bottom:12px}
 .chart-details+.cycles{margin-top:0}
+#family-list:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#family-list button{width:auto;max-width:100%;overflow-wrap:anywhere;min-height:38px;margin:0;padding:5px 12px;border:1px solid #aab7a8;border-radius:18px;background:#fffdf7;color:var(--ink)}
+#family-list button[aria-pressed="true"]{background:#344f43;color:#fff}
+#family{margin:12px 0}
+#family button{margin-top:8px;text-align:center}
+#family-remove{background:transparent;color:var(--red);border:1px solid var(--line)}
+#family-status:empty{display:none}

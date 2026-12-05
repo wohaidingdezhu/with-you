@@ -52,6 +52,7 @@ function showVariant(index) {
 }
 
 let showingExample = true;
+let familyName = '';
 function isBone() {
   return document.querySelector('[name=method]:checked').value === 'bone';
 }
@@ -82,12 +83,13 @@ function display(example) {
     showingExample = example;
     if (isBone()) {
       showBone(date, time, example, branch);
+      if (familyName) get('bone-heading').textContent = familyName + '的称骨结果';
       get('bone-result').hidden = false;
       get('status').textContent = example ? '' : '骨重已更新。';
       return;
     }
     variants = calculateChart(Solar, date, time, branch);
-    get('result-title').textContent = example ? '示例命盘' : '你的命盘';
+    get('result-title').textContent = familyName ? familyName + '的命盘' : (example ? '示例命盘' : '你的命盘');
     get('solar-date').textContent = date + ' · ' + (time || (branch ? branch + '时' : '出生时间未知'));
     get('lunar-date').textContent = '农历 ' + variants[0].lunarDate;
     get('boundary').hidden = variants.length < 2;
@@ -122,6 +124,7 @@ get('boundary').addEventListener('change', event => showVariant(Number(event.tar
 get('reading-year').addEventListener('change', () => showYearReading(variants[activeVariant]));
 get('birth').addEventListener('input', event => {
   if (event.target.name === 'calendar') return;
+  familyName = '';
   syncTimeControls();
   hideResults();
   showingExample = false;
