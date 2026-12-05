@@ -8,8 +8,10 @@ const imagery = {
 };
 const seasons = {寅:'初春',卯:'仲春',辰:'暮春',巳:'初夏',午:'仲夏',未:'暮夏',申:'初秋',酉:'仲秋',戌:'暮秋',亥:'初冬',子:'仲冬',丑:'暮冬'};
 let variants = [];
+let activeVariant = 0;
 
 function showVariant(index) {
+  activeVariant = index;
   const data = variants[index];
   const {pillars, counts} = data;
   const known = pillars.length === 4;
@@ -45,6 +47,7 @@ function showVariant(index) {
     '」是这组干支的传统纳音名称。五行计数只取干支本身。';
   get('hidden-stems').innerHTML = pillars.map((p,i) => '<div><dt>' + names[i] + ' · ' + p.pair[1] +
     '</dt><dd>' + p.hiddenStems.map((stem,j) => stem + ' · ' + p.hiddenRoles[j]).join('<br>') + '</dd></div>').join('');
+  showPlainReading(data);
   showCycles(data);
 }
 
@@ -54,19 +57,17 @@ function isBone() {
 }
 // Traditional double hours begin at an odd clock hour, with Zi spanning midnight.
 const clockHour = n => String((n + 24) % 24).padStart(2, '0');
-[...'子丑寅卯辰巳午未申酉戌亥'].forEach((branch, i) => {
+[...birthBranches].forEach((branch, i) => {
   const range = clockHour(2*i - 1) + ':00–' + clockHour(2*i) + ':59';
   get('branch').add(new Option(branch + '时　' + range, branch));
 });
 
 function syncTimeControls() {
   const approximate = get('unknown').checked;
-  const showBranch = approximate && isBone();
   get('time').disabled = approximate;
-  get('branch-fields').hidden = !showBranch;
-  get('branch').disabled = !showBranch;
-  get('midnight-note').hidden = !showBranch || get('branch').value !== '子';
-  get('time-choice-label').textContent = isBone() ? '只记得时辰，或时间不详' : '不清楚出生时间';
+  get('branch-fields').hidden = !approximate;
+  get('branch').disabled = !approximate;
+  get('midnight-note').hidden = !approximate || get('branch').value !== '子';
 }
 function hideResults() {
   get('result').hidden = true;
@@ -75,25 +76,39 @@ function hideResults() {
 function display(example) {
   const date = get('date').value;
   const time = get('unknown').checked ? null : get('time').value;
+  const branch = get('branch').disabled ? '' : get('branch').value;
   try {
     hideResults();
     showingExample = example;
     if (isBone()) {
-      showBone(date, time, example, get('branch').disabled ? null : get('branch').value);
+      showBone(date, time, example, branch);
       get('bone-result').hidden = false;
       get('status').textContent = example ? '' : '骨重已更新。';
       return;
     }
-    variants = calculateChart(Solar, date, time);
+    variants = calculateChart(Solar, date, time, branch);
     get('result-title').textContent = example ? '示例命盘' : '你的命盘';
-    get('solar-date').textContent = date + ' · ' + (time || '出生时间未知');
+    get('solar-date').textContent = date + ' · ' + (time || (branch ? branch + '时' : '出生时间未知'));
     get('lunar-date').textContent = '农历 ' + variants[0].lunarDate;
     get('boundary').hidden = variants.length < 2;
-    document.querySelector('[name=variant]').checked = true;
     if (variants.length > 1) {
+      const reasons = [];
+      if (branch === '子') reasons.push('同一日期的凌晨和夜里都属子时，时柱不同。');
       const term = variants[0].end;
-      get('boundary-note').textContent = '这一天在 ' + term.at.slice(11) + ' 交' + term.name +
-        '。出生时间未知，两种排盘都有可能。';
+      if (variants.some(v => v.start.at === term.at)) {
+        reasons.push('当天 ' + term.at.slice(11) + ' 交' + term.name + '，交节前后的月柱不同。');
+      }
+      get('boundary-note').textContent = reasons.join('') + '可按下面的北京时间对照。';
+      get('variant-options').replaceChildren(...variants.map((v, index) => {
+        const label = document.createElement('label');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'variant';
+        radio.value = String(index);
+        radio.checked = index === 0;
+        label.append(radio, v.rangeLabel);
+        return label;
+      }));
     }
     showVariant(0);
     get('result').hidden = false;
@@ -104,6 +119,7 @@ function display(example) {
   }
 }
 get('boundary').addEventListener('change', event => showVariant(Number(event.target.value)));
+get('reading-year').addEventListener('change', () => showYearReading(variants[activeVariant]));
 get('birth').addEventListener('input', event => {
   if (event.target.name === 'calendar') return;
   syncTimeControls();

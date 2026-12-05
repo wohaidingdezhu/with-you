@@ -69,3 +69,12 @@ aside,#result{border-radius:10px}#submit-label{float:none}
 .method-guide dt{font-weight:650}
 .method-guide dd{margin:3px 0 12px;font-size:15px}
 .method-guide dd:last-child{margin-bottom:0}
+.plain-reading{padding:clamp(16px,3vw,24px);background:#eef1e7;border-radius:8px;margin-bottom:16px}
+.plain-reading h3{margin:0;color:#284a40}
+.plain-reading p{margin:6px 0 0}
+.year-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid #cbd3c3;margin-top:16px;padding-top:14px}
+.year-heading label{font:inherit;margin:0}
+.year-heading select{min-height:40px;font:inherit;color:var(--ink);background:#fffdf7;border:1px solid #acb8a6;border-radius:5px;padding:4px 8px}
+.plain-reading .reading-footnote{margin-top:14px;font-size:.82rem;color:#596255}
+.chart-details[open]>summary{margin-bottom:12px}
+.chart-details+.cycles{margin-top:0}

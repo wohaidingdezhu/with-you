@@ -11,6 +11,7 @@
 <script defer src="birthday.js"></script>
 <script defer src="vendor/chenggu-tables.js"></script>
 <script defer src="chenggu.js"></script>
+<script defer src="reading.js"></script>
 <script defer src="cycles.js"></script>
 <script defer src="view.js"></script>
 </head>
@@ -66,14 +67,32 @@
 <p id="lunar-date"></p>
 <div id="boundary" hidden>
 <p id="boundary-note"></p>
-<fieldset><legend>对照交节前后</legend>
-<label><input type="radio" name="variant" value="0" checked> 交节前</label>
-<label><input type="radio" name="variant" value="1"> 交节后（含交节时刻）</label></fieldset>
+<fieldset><legend>对照可能的出生时段</legend><div id="variant-options"></div></fieldset>
 </div>
+<section class="plain-reading" aria-labelledby="plain-title">
+<h3 id="plain-title">整体怎么看</h3>
+<p id="plain-overview"></p>
+<p id="plain-limit" class="caption" hidden>时辰未详，这里只读已知的三柱。</p>
+<div class="year-heading"><h3><label for="reading-year">这一年的主题</label></h3><select id="reading-year"></select></div>
+<div aria-live="polite"><p id="year-reading"></p><p class="caption" id="year-basis"></p></div>
+<p class="reading-footnote">白话解读取自传统十神的象征含义，供民俗阅读。</p>
+</section>
+<details class="chart-details"><summary>查看四柱、五行与排盘依据</summary>
 <div class="pillars" id="pillars"></div>
 <h3>五行分布</h3><div class="counts" id="counts"></div>
 <p class="caption" id="count-note"></p>
 <div class="reading"><h3 id="reading-title"></h3><p id="reading"></p></div>
+<p id="overview-basis"></p>
+<h3>出生时的月令</h3>
+<p id="season"></p><div class="terms"><div><small>本月起于</small><b id="term-start"></b><span id="start-time"></span></div>
+<div><small>下月起于</small><b id="term-end"></b><span id="end-time"></span></div></div>
+<details><summary>怎样读四柱、十神和纳音？</summary>
+<p>传统禄命法有重年命的取法。本页采用子平法，以出生日的天干为日主，以月令参看时节。晚子时（23:00–23:59）保留当日的日柱，时干按次日日干推算。</p>
+<p>每柱从上往下读，上字是天干，下字是地支。日柱的天干叫日主，是这张盘比较五行关系的起点。</p>
+<p id="role-example"></p><p id="sound-example"></p>
+</details>
+<details><summary>查看藏干及对应的十神</summary><p>传统排盘还会列出地支中所含的天干，称为藏干。排在首位的是本气。</p><dl id="hidden-stems"></dl></details>
+</details>
 <section class="cycles" aria-labelledby="cycles-title">
 <h3 id="cycles-title">大运与流年</h3>
 <p class="caption">按年干阴阳与传统男女排法定顺逆，从月柱每次移一位，每运十年。</p>
@@ -81,21 +100,13 @@
 <select id="cycle-rule"><option value="">请选择</option><option value="1">男命排法</option><option value="0">女命排法</option></select>
 <p id="cycle-explanation" aria-live="polite"></p>
 <div id="cycle-list" hidden><label for="decade">大运 · 选一运看流年</label><select id="decade"></select>
-<ul id="annual" aria-label="所选大运的流年"></ul><p class="caption">流年按各公历年立春后的干支标记。交运年在交运日前仍属上一步运。</p></div>
+<p id="cycle-dates" class="caption"></p>
+<ul id="annual" aria-label="所选大运的流年"></ul><p class="caption">年份指该年立春起的流年。交运发生在流年中途时，相邻两运都会列出这个流年。</p></div>
 <details><summary>起运如何折算？</summary>
 <p>阳年男命、阴年女命顺排，取出生到下一「节」的间隔；阴年男命、阳年女命逆排，取上一「节」到出生的间隔。本页取立春换年后的年干判阴阳。</p>
-<p>本页用历法库的分钟折算法：三日折一年，一日折四个月，十二分钟折一天。将折出的年月日时加到出生时刻，得到交运日期。</p>
+<p>本页用历法库的分钟折算法：三日折一年，一日折四个月，十二分钟折一天。按两个时刻各自的时、分求差，忽略秒数。将折出的年月日时加到出生时刻，得到交运日期。</p>
 <a href="https://zh.wikisource.org/wiki/三命通會_(四庫全書本)/卷02">《三命通会》卷二 · 论大运</a></details>
 </section>
-<h3>出生时的月令</h3>
-<p id="season"></p><div class="terms"><div><small>本月起于</small><b id="term-start"></b><span id="start-time"></span></div>
-<div><small>下月起于</small><b id="term-end"></b><span id="end-time"></span></div></div>
-<details><summary>怎样读四柱、十神和纳音？</summary>
-<p>传统禄命法有重年命的取法。本页采用子平法，以出生日的天干为日主，以月令参看时节。</p>
-<p>每柱从上往下读，上字是天干，下字是地支。日柱的天干叫日主，是这张盘比较五行关系的起点。</p>
-<p id="role-example"></p><p id="sound-example"></p>
-</details>
-<details><summary>查看藏干及对应的十神</summary><p>传统排盘还会列出地支中所含的天干，称为藏干。排在首位的是本气。</p><dl id="hidden-stems"></dl></details>
 </section>
 </div><p role="status" id="status"></p>
 </main>
