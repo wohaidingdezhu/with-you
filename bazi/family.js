@@ -7,6 +7,9 @@
   const nameInput = get('family-name');
   const status = get('family-status');
   let names = [];
+  const comparison = get('family-comparison');
+  const comparisonYear = get('family-year');
+  let members = [];
 
   function updateActions() {
     const name = nameInput.value.trim();
@@ -35,26 +38,87 @@
       return button;
     }));
     updateActions();
+    comparison.hidden = names.length < 2;
+    if (comparison.hidden) comparison.open = false;
+    refreshComparison();
   }
+
+  function readRecord(name) {
+    const record = JSON.parse(localStorage.getItem(prefix + name));
+    if (!record) return null;
+    const {date, calendar, time, branch, rule} = record;
+    const dateCheck = document.createElement('input');
+    dateCheck.type = 'date';
+    dateCheck.value = date;
+    if (!dateCheck.value || dateCheck.value !== date || date < get('date').min || date > get('date').max ||
+        !['solar', 'lunar'].includes(calendar) || !['', '0', '1'].includes(rule) ||
+        !(time === null || /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) ||
+        !['', ...birthBranches].includes(branch)) {
+      throw new Error('Invalid birth record');
+    }
+    return record;
+  }
+
+  function refreshComparison() {
+    members = [];
+    if (!comparison.open) {
+      get('family-readings').replaceChildren();
+      return;
+    }
+    for (const name of names) {
+      try {
+        const record = readRecord(name);
+        if (!record) continue;
+        const charts = calculateChart(Solar, record.date, record.time, record.branch);
+        // The midnight day boundary keeps the day stem identical across these variants.
+        const stem = charts[0].pillars[2].pair[0];
+        const first = Math.max(...charts.map(chart => firstFlowYear(record.date, chart.pillars[0].pair)));
+        members.push({name, stem, first});
+      } catch {
+        members.push({name});
+      }
+    }
+    const validYears = members.filter(member => member.stem).map(member => member.first);
+    comparisonYear.disabled = !validYears.length;
+    if (validYears.length) fillReadingYears(comparisonYear, Math.max(...validYears));
+    else comparisonYear.replaceChildren();
+    showComparisonYear();
+  }
+
+  function showComparisonYear() {
+    const year = Number(comparisonYear.value);
+    get('family-readings').replaceChildren(...members.map(({name, stem}) => {
+      const item = document.createElement('div');
+      const title = document.createElement('dt');
+      const body = document.createElement('dd');
+      title.textContent = name;
+      if (stem) {
+        const reading = annualReading(stem, year);
+        body.textContent = reading.text;
+        const basis = document.createElement('dd');
+        basis.className = 'caption';
+        basis.textContent = '日主' + stem + ' · ' + reading.role;
+        item.append(title, body, basis);
+      } else {
+        body.textContent = '生辰记录暂时无法读取，可在下方重新保存。';
+        item.append(title, body);
+      }
+      return item;
+    }));
+  }
+
+  comparison.addEventListener('toggle', refreshComparison);
+  comparisonYear.addEventListener('change', showComparisonYear);
 
   function loadPerson(name) {
     try {
-      const record = JSON.parse(localStorage.getItem(prefix + name));
+      const record = readRecord(name);
       if (!record) {
         status.textContent = '这条记录已移除。';
         refresh();
         return;
       }
       const {date, calendar, time, branch, rule} = record;
-      const dateCheck = document.createElement('input');
-      dateCheck.type = 'date';
-      dateCheck.value = date;
-      if (!dateCheck.value || dateCheck.value !== date || date < get('date').min || date > get('date').max ||
-          !['solar', 'lunar'].includes(calendar) || !['', '0', '1'].includes(rule) ||
-          !(time === null || /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time)) ||
-          !['', ...birthBranches].includes(branch)) {
-        throw new Error('Invalid birth record');
-      }
       birthdayPicker.restore(date, calendar);
       get('unknown').checked = time === null;
       get('time').value = time || '';

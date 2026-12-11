@@ -26,12 +26,17 @@ function currentFlowYear(now = new Date()) {
   return year - Number(beijing.slice(0, 19).replace('T', ' ') < spring);
 }
 
+function annualReading(stem, year) {
+  const pair = annualPair(year);
+  const role = LunarUtil.SHI_SHEN[stem + pair[0]];
+  return {pair, role, text: roleThemes[role]};
+}
+
 function showYearReading(data) {
   const year = Number(get('reading-year').value);
-  const pair = annualPair(year);
   const stem = data.pillars[2].pair[0];
-  const role = LunarUtil.SHI_SHEN[stem + pair[0]];
-  get('year-reading').textContent = roleThemes[role];
+  const {pair, role, text} = annualReading(stem, year);
+  get('year-reading').textContent = text;
   get('year-basis').textContent = year + ' 年立春至次年立春前为' + pair + '年。流年天干「' +
     pair[0] + '」与日主「' + stem + '」的关系叫「' + role + '」。';
 }
@@ -45,10 +50,17 @@ function showPlainReading(data) {
     monthRole + '」，这就是整体解读所取的角度。';
   get('plain-limit').hidden = data.pillars.length === 4;
 
-  const civilYear = Number(get('date').value.slice(0, 4));
-  const first = civilYear - Number(annualPair(civilYear) !== yearPillar.pair);
+  fillReadingYears(get('reading-year'), firstFlowYear(get('date').value, yearPillar.pair));
+  showYearReading(data);
+}
+
+function firstFlowYear(date, yearPair) {
+  const civilYear = Number(date.slice(0, 4));
+  return civilYear - Number(annualPair(civilYear) !== yearPair);
+}
+
+function fillReadingYears(select, first) {
   const current = Math.max(first, currentFlowYear());
-  const select = get('reading-year');
   const previous = Number(select.value);
   const options = [];
   for (let year = first; year <= current + 5; year++) {
@@ -56,5 +68,4 @@ function showPlainReading(data) {
   }
   select.replaceChildren(...options);
   select.value = String(previous >= first && previous <= current + 5 ? previous : current);
-  showYearReading(data);
 }

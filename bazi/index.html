@@ -32,6 +32,12 @@
 <dt>《周易》筮占 · 起卦</dt><dd>就一件事起卦，再联系卦辞、爻辞来读。《系辞上传》记有分蓍、挂一、揲四等步骤；后世注家对操作细节也有不同解释。可对读<a href="https://zh.wikisource.org/wiki/周易集解_(李鼎祚)/卷十四">《周易集解》卷十四</a>与<a href="https://zh.wikisource.org/wiki/周易象辭_(四庫全書本)/卷18">《周易象辞》卷十八</a>。</dd>
 </dl>
 </details>
+<details id="family-comparison" hidden>
+<summary>家人同年对照</summary>
+<div class="year-heading"><label for="family-year">对照年份</label><select id="family-year"></select></div>
+<p class="caption">从所选年份的立春读到次年立春。按每个人出生日的天干，对照同一年的传统十神意象。</p>
+<dl id="family-readings" aria-live="polite"></dl>
+</details>
 <div class="layout">
 <aside><h2>出生时刻</h2>
 <div id="family-list" aria-label="已保存的家人生辰" role="group" hidden></div>
@@ -54,7 +60,7 @@
 <button><span id="submit-label">计算骨重</span> <span aria-hidden="true">→</span></button></form>
 <p id="method-note" class="muted">按农历年月日与北京时间取重。</p>
 <details id="family"><summary>保存或管理家人生辰</summary>
-<p class="caption">保存后，在这个浏览器点称呼就能重新排盘。</p>
+<p class="caption">保存后点称呼即可重新排盘。保存两人后，可展开「家人同年对照」。</p>
 <form id="family-form"><label for="family-name">称呼</label>
 <input id="family-name" required maxlength="16" placeholder="如：妈妈" autocomplete="off">
 <button id="family-save">保存当前生辰</button></form>

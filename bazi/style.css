@@ -85,3 +85,9 @@ aside,#result{border-radius:10px}#submit-label{float:none}
 #family button{margin-top:8px;text-align:center}
 #family-remove{background:transparent;color:var(--red);border:1px solid var(--line)}
 #family-status:empty{display:none}
+#family-comparison{margin:0 0 16px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#fffcf5}
+#family-comparison .year-heading{margin-top:10px}
+#family-readings{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+#family-readings div{padding:12px 14px;background:#eef1e7;border-radius:6px;overflow-wrap:anywhere}
+#family-readings dt{font-weight:650}
+#family-readings dd{margin:5px 0 0}
